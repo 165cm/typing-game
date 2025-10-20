@@ -1,4 +1,4 @@
-INSERT INTO words (word_ja, word_en) VALUES 
+INSERT INTO words (ja, en) VALUES 
 ('あなたのもの', 'yours'),
 ('彼女のもの', 'hers'),
 ('それの', 'its'),
@@ -46,7 +46,6 @@ INSERT INTO words (word_ja, word_en) VALUES
 ('11月', 'november'),
 ('12月', 'december'),
 ('夏', 'summer'),
-('秋', 'autumn'),
 ('秋', 'autumn'),
 ('カナダ', 'canada'),
 ('オーストラリア', 'australia'),
@@ -169,7 +168,6 @@ INSERT INTO words (word_ja, word_en) VALUES
 ('教える', 'teach'),
 ('～する/～を行う', 'do'),
 ('考える', 'think'),
-('～が欲しい', 'want'),
 ('～を閉める', 'close'),
 ('～をあげる・与える', 'give'),
 ('ダンスする', 'dance'),
@@ -181,7 +179,6 @@ INSERT INTO words (word_ja, word_en) VALUES
 ('キャンプをする', 'camp'),
 ('～を習う/学ぶ', 'learn'),
 ('にっこりする/笑う', 'smile'),
-('始める', 'start'),
 ('練習する', 'practice'),
 ('～を運転する', 'drive'),
 ('お願いする', 'please'),
