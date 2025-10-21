@@ -1,21 +1,9 @@
-require('dotenv').config();
-
-let wordList = [];  // We will load this from the JSON file
-let questionCount = 0;  // This will keep track of how many questions have been asked
+let wordList = [];
+let questionCount = 0;
 let correctCount = 0;
 let incorrectCount = 0;
 
-const mysql = require('mysql2');
-
-// create the connection to database
-const connection = mysql.createConnection({
-  host: '127.0.0.1',
-  port: 3306,
-  user: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  database: 'spelling'
-});
-
+// Fisher-Yates シャッフルアルゴリズム
 function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
         let j = Math.floor(Math.random() * (i + 1));
@@ -24,53 +12,66 @@ function shuffle(array) {
     return array;
 }
 
-connection.query(
-  'SELECT * FROM your_table',  // Replace 'your_table' with your actual table name
-  function(err, results) {
-    if(err) {
-      console.error(err);
-    } else {
-      wordList = shuffle(results);  // Shuffle the word list
-      document.getElementById("wordToSpell").innerText = wordList[questionCount].ja;
-      document.getElementById("answer").value = wordList[questionCount].en.charAt(0);  // Pre-fill the first character
-      document.getElementById("answer").focus(); // Pre-focus
-    }
-  }
-);
+// サーバーから単語リストを取得
+fetch('/api/words')
+    .then(response => response.json())
+    .then(data => {
+        wordList = shuffle(data);
+        // 最初の単語を表示
+        displayCurrentWord();
+    })
+    .catch(error => {
+        console.error('Error loading words:', error);
+        document.getElementById("wordToSpell").innerText = "エラー: 単語を読み込めませんでした";
+    });
 
+function displayCurrentWord() {
+    if (questionCount < wordList.length && questionCount < 20) {
+        document.getElementById("wordToSpell").innerText = wordList[questionCount].ja;
+        document.getElementById("answer").value = wordList[questionCount].en.charAt(0);
+        document.getElementById("answer").focus();
+    }
+}
 
 document.getElementById("submit").onclick = function() {
+    if (wordList.length === 0) {
+        alert("単語リストが読み込まれていません");
+        return;
+    }
+
     let userAnswer = document.getElementById("answer").value;
     let resultText = document.getElementById("resultText");
-    let correctSpelling = document.getElementById("correctSpelling");
 
     if (userAnswer === wordList[questionCount].en) {
         resultText.innerText = "正解！";
-        resultText.style.color = "black";  // Reset color to black
+        resultText.style.color = "black";
         correctCount++;
-        correctSpelling.innerText = "";  // Clear the correct spelling if it's a correct answer
     } else {
         resultText.innerText = `正解は: ${wordList[questionCount].en}`;
         resultText.style.color = "red";
         incorrectCount++;
     }
 
-    // Prepare next word
+    // 次の単語へ
     questionCount++;
-    if (questionCount >= 0) { // After the second question
-        document.getElementById("title").classList.add("hidden"); // Hide the title
-      }
-    if (questionCount < 20) {  // We only want 20 questions
-        document.getElementById("wordToSpell").innerText = wordList[questionCount].ja;
-        document.getElementById("answer").value = wordList[questionCount].en.charAt(0);  // Pre-fill the first character
-        document.getElementById("answer").focus(); // Pre-focus
+
+    // タイトルを非表示にする
+    if (questionCount >= 1) {
+        document.getElementById("title").classList.add("hidden");
+    }
+
+    if (questionCount < 20 && questionCount < wordList.length) {
+        displayCurrentWord();
     } else {
+        // ゲーム終了
         document.getElementById("wordToSpell").innerText = "ゲーム終了！";
         document.getElementById("answer").disabled = true;
-        document.getElementById("submit").disabled = true;  // Disable the submit button
+        document.getElementById("submit").disabled = true;
 
-        // Calculate and display the score
+        // 正解率を計算して表示
         let score = Math.round((correctCount / (correctCount + incorrectCount)) * 100);
         document.getElementById("stats").innerText = `正解率: ${score}点`;
     }
 }
+
+// Enterキーでも送信できるようにする（HTML側で既に設定済み）
